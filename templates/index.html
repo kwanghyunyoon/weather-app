@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🌍 Weather App</h1>
+            <p>Get current weather and 5-day forecast</p>
+        </header>
+
+        <!-- Search Section -->
+        <section class="search-section">
+            <form id="searchForm" class="search-form">
+                <div class="search-input-wrapper">
+                    <input 
+                        type="text" 
+                        id="cityInput" 
+                        class="search-input" 
+                        placeholder="Enter city name..."
+                        required
+                        maxlength="100"
+                    >
+                    <button type="submit" class="search-button">Search</button>
+                </div>
+                <div id="errorMessage" class="error-message" style="display: none;"></div>
+            </form>
+        </section>
+
+        <!-- Loading Spinner -->
+        <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+            <div class="spinner"></div>
+            <p>Fetching weather data...</p>
+        </div>
+
+        <!-- Current Weather Section -->
+        <section id="currentWeatherSection" class="weather-section" style="display: none;">
+            <div class="current-weather-card">
+                <div class="weather-header">
+                    <h2 id="cityName"></h2>
+                    <p id="country" class="country-code"></p>
+                </div>
+
+                <div class="weather-main">
+                    <div class="weather-icon-large" id="weatherIcon"></div>
+                    <div class="weather-info">
+                        <div class="temperature">
+                            <span id="temperature" class="temp-value"></span>
+                            <span class="temp-unit">°C</span>
+                        </div>
+                        <p id="condition" class="weather-condition"></p>
+                        <p id="feelsLike" class="feels-like"></p>
+                    </div>
+                </div>
+
+                <div class="weather-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Humidity</span>
+                        <span id="humidity" class="detail-value"></span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Wind Speed</span>
+                        <span id="windSpeed" class="detail-value"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Forecast Section -->
+        <section id="forecastSection" class="forecast-section" style="display: none;">
+            <h3>5-Day Forecast</h3>
+            <div id="forecastCards" class="forecast-cards">
+                <!-- Forecast cards will be inserted here -->
+            </div>
+        </section>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
