@@ -207,6 +207,29 @@ body {
     font-weight: 500;
 }
 
+.unit-toggle {
+    padding: 8px 18px;
+    border: 2px solid #667eea;
+    border-radius: 20px;
+    background: white;
+    color: #667eea;
+    font-size: 1em;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.unit-toggle:hover {
+    background: #667eea;
+    color: white;
+}
+
+.unit-toggle.active {
+    background: #667eea;
+    color: white;
+}
+
 .weather-main {
     display: flex;
     align-items: center;

@@ -42,8 +42,11 @@
         <section id="currentWeatherSection" class="weather-section" style="display: none;">
             <div class="current-weather-card">
                 <div class="weather-header">
-                    <h2 id="cityName"></h2>
-                    <p id="country" class="country-code"></p>
+                    <div>
+                        <h2 id="cityName"></h2>
+                        <p id="country" class="country-code"></p>
+                    </div>
+                    <button id="unitToggle" class="unit-toggle" aria-label="Toggle temperature unit">°F</button>
                 </div>
 
                 <div class="weather-main">
@@ -51,7 +54,7 @@
                     <div class="weather-info">
                         <div class="temperature">
                             <span id="temperature" class="temp-value"></span>
-                            <span class="temp-unit">°C</span>
+                            <span id="tempUnit" class="temp-unit">°C</span>
                         </div>
                         <p id="condition" class="weather-condition"></p>
                         <p id="feelsLike" class="feels-like"></p>

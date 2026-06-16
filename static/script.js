@@ -9,57 +9,60 @@ const errorMessage = document.getElementById('errorMessage');
 const loadingSpinner = document.getElementById('loadingSpinner');
 const currentWeatherSection = document.getElementById('currentWeatherSection');
 const forecastSection = document.getElementById('forecastSection');
+const unitToggle = document.getElementById('unitToggle');
+
+// State
+let isFahrenheit = false;
+let lastWeatherData = null;
+
+// Unit conversion
+function toF(c) { return Math.round(c * 9 / 5 + 32); }
+function formatTemp(c) { return isFahrenheit ? toF(c) : c; }
+function unitLabel() { return isFahrenheit ? '°F' : '°C'; }
+
+// Toggle handler
+unitToggle.addEventListener('click', () => {
+    isFahrenheit = !isFahrenheit;
+    unitToggle.textContent = isFahrenheit ? '°C' : '°F';
+    unitToggle.classList.toggle('active', isFahrenheit);
+    if (lastWeatherData) renderWeather(lastWeatherData);
+});
 
 // Event Listeners
 searchForm.addEventListener('submit', handleSearch);
 cityInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') {
-        handleSearch(e);
-    }
+    if (e.key === 'Enter') handleSearch(e);
 });
 
-/**
- * Handle search form submission
- */
 async function handleSearch(e) {
     e.preventDefault();
-    
+
     const city = cityInput.value.trim();
-    
     if (!city) {
         showError('Please enter a city name');
         return;
     }
-    
-    // Clear previous error messages
+
     hideError();
-    
-    // Show loading spinner
     showLoading(true);
-    
+
     try {
-        console.log(`Searching for city: ${city}`);
         const response = await fetch('/api/weather', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ city })
         });
-        
-        console.log(`Response status: ${response.status}`);
+
         const data = await response.json();
-        console.log(`Response data:`, data);
-        
+
         if (!response.ok || !data.success) {
             showError(data.error || 'Failed to fetch weather data');
             return;
         }
-        
-        // Display weather data
-        displayWeather(data);
-        console.log('Weather displayed successfully');
-        
+
+        lastWeatherData = data;
+        renderWeather(data);
+
     } catch (error) {
         console.error('Error:', error);
         showError('An error occurred while fetching weather data. Please try again.');
@@ -68,91 +71,42 @@ async function handleSearch(e) {
     }
 }
 
-/**
- * Display weather data
- */
-function displayWeather(data) {
-    try {
-        // Display current weather
-        displayCurrentWeather(data);
-        
-        // Display forecast
-        displayForecast(data.forecast);
-        console.log('All weather data rendered successfully');
-    } catch (error) {
-        console.error('Error displaying weather:', error);
-        showError('Error displaying weather data. Please try again.');
-        throw error;
-    }
+function renderWeather(data) {
+    renderCurrentWeather(data);
+    renderForecast(data.forecast);
 }
 
-/**
- * Display current weather
- */
-function displayCurrentWeather(data) {
-    try {
-        const current = data.current;
-        
-        document.getElementById('cityName').textContent = data.city;
-        document.getElementById('country').textContent = data.country ? `(${data.country})` : '';
-        document.getElementById('weatherIcon').textContent = current.icon;
-        document.getElementById('temperature').textContent = current.temperature;
-        document.getElementById('condition').textContent = current.condition;
-        document.getElementById('feelsLike').textContent = `Feels like ${current.feels_like}°C`;
-        document.getElementById('humidity').textContent = `${current.humidity}%`;
-        document.getElementById('windSpeed').textContent = `${current.wind_speed} m/s`;
-        
-        currentWeatherSection.style.display = 'block';
-        console.log('Current weather rendered');
-    } catch (error) {
-        console.error('Error displaying current weather:', error);
-        throw error;
-    }
+function renderCurrentWeather(data) {
+    const current = data.current;
+
+    document.getElementById('cityName').textContent = data.city;
+    document.getElementById('country').textContent = data.country ? `(${data.country})` : '';
+    document.getElementById('weatherIcon').textContent = current.icon;
+    document.getElementById('temperature').textContent = formatTemp(current.temperature);
+    document.getElementById('tempUnit').textContent = unitLabel();
+    document.getElementById('condition').textContent = current.condition;
+    document.getElementById('feelsLike').textContent = `Feels like ${formatTemp(current.feels_like)}${unitLabel()}`;
+    document.getElementById('humidity').textContent = `${current.humidity}%`;
+    document.getElementById('windSpeed').textContent = `${current.wind_speed} m/s`;
+
+    currentWeatherSection.style.display = 'block';
 }
 
-/**
- * Display 5-day forecast
- */
-function displayForecast(forecast) {
-    try {
-        const forecastCardsContainer = document.getElementById('forecastCards');
-        forecastCardsContainer.innerHTML = '';
-        
-        if (!forecast || forecast.length === 0) {
-            console.warn('No forecast data available');
-            return;
-        }
-        
-        forecast.forEach((day, index) => {
-            try {
-                const card = createForecastCard(day, index);
-                forecastCardsContainer.appendChild(card);
-            } catch (error) {
-                console.error(`Error creating forecast card for index ${index}:`, error);
-            }
-        });
-        
-        forecastSection.style.display = 'block';
-        console.log('Forecast displayed');
-    } catch (error) {
-        console.error('Error displaying forecast:', error);
-        throw error;
-    }
-}
+function renderForecast(forecast) {
+    const container = document.getElementById('forecastCards');
+    container.innerHTML = '';
 
-/**
- * Create a forecast card element
- */
-function createForecastCard(day, index) {
-    try {
+    if (!forecast || forecast.length === 0) return;
+
+    forecast.forEach((day, index) => {
         const card = document.createElement('div');
         card.className = 'forecast-card';
-        
-        // Format date
-        const date = new Date(day.date + 'T00:00:00');  // Add time to avoid timezone issues
-        const dayName = formatDayName(date);
-        const dateStr = formatDateString(date);
-        
+
+        const date = new Date(day.date + 'T00:00:00');
+        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const dayName = days[date.getDay()];
+        const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
         card.innerHTML = `
             <div class="forecast-date">${dayName}</div>
             <div class="forecast-date" style="font-size: 0.85em; color: #ccc;">${dateStr}</div>
@@ -161,69 +115,33 @@ function createForecastCard(day, index) {
             <div class="forecast-temps">
                 <div class="forecast-temp">
                     <div class="forecast-temp-label">High</div>
-                    <div class="forecast-temp-value high">${day.high}°C</div>
+                    <div class="forecast-temp-value high">${formatTemp(day.high)}${unitLabel()}</div>
                 </div>
                 <div class="forecast-temp">
                     <div class="forecast-temp-label">Low</div>
-                    <div class="forecast-temp-value low">${day.low}°C</div>
+                    <div class="forecast-temp-value low">${formatTemp(day.low)}${unitLabel()}</div>
                 </div>
             </div>
         `;
-        
-        // Add stagger animation
         card.style.animationDelay = `${index * 0.1}s`;
-        
-        return card;
-    } catch (error) {
-        console.error('Error creating card:', error, day);
-        // Return a minimal card to avoid breaking the entire forecast
-        const card = document.createElement('div');
-        card.className = 'forecast-card';
-        card.textContent = `Error loading forecast for ${day.date}`;
-        return card;
-    }
+        container.appendChild(card);
+    });
+
+    forecastSection.style.display = 'block';
 }
 
-/**
- * Format day name from date
- */
-function formatDayName(date) {
-    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    return days[date.getDay()];
-}
-
-/**
- * Format date string (e.g., "Apr 11")
- */
-function formatDateString(date) {
-    const options = { month: 'short', day: 'numeric' };
-    return date.toLocaleDateString('en-US', options);
-}
-
-/**
- * Show error message
- */
 function showError(message) {
     errorMessage.textContent = message;
     errorMessage.style.display = 'block';
 }
 
-/**
- * Hide error message
- */
 function hideError() {
     errorMessage.textContent = '';
     errorMessage.style.display = 'none';
 }
 
-/**
- * Show/hide loading spinner
- */
 function showLoading(show) {
     loadingSpinner.style.display = show ? 'flex' : 'none';
 }
 
-// Optional: Focus on input when page loads
-window.addEventListener('load', () => {
-    cityInput.focus();
-});
+window.addEventListener('load', () => { cityInput.focus(); });
